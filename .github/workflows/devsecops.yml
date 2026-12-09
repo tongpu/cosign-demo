@@ -20,8 +20,6 @@ jobs:
 
     build-image:
         uses: l3montree-dev/devguard-ci-components/.github/workflows/build-image.yml@main
-        secrets:
-            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
 
     container-scanning:
         uses: l3montree-dev/devguard-ci-components/.github/workflows/container-scanning.yml@main

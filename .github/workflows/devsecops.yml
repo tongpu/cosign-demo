@@ -20,9 +20,6 @@ jobs:
 
     build-image:
         uses: l3montree-dev/devguard-ci-components/.github/workflows/build-image.yml@main
-        with:
-            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
-            devguard-api-url: "https://api.devguard.org"
         secrets:
             devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
 

@@ -1,0 +1,70 @@
+# .github/workflows/devsecops.yml
+name: DevGuard DevSecOps
+
+on:
+    push:
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    dependency-scanning:
+        uses: l3montree-dev/devguard-ci-components/.github/workflows/software-composition-analysis.yml@main
+        with:
+            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
+            devguard-api-url: "https://api.devguard.org"
+            devguard-web-ui: "https://app.devguard.org"
+        secrets:
+            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
+
+    build-image:
+        uses: l3montree-dev/devguard-ci-components/.github/workflows/build-image.yml@main
+        with:
+            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
+            devguard-api-url: "https://api.devguard.org"
+        secrets:
+            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
+
+    container-scanning:
+        uses: l3montree-dev/devguard-ci-components/.github/workflows/container-scanning.yml@main
+        needs:
+            - build-image
+        with:
+            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
+            devguard-api-url: "https://api.devguard.org"
+            devguard-web-ui: "https://app.devguard.org"
+        secrets:
+            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
+
+    push-image:
+        uses: l3montree-dev/devguard-ci-components/.github/workflows/push-oci-image.yml@main
+        needs:
+            - container-scanning
+        with:
+            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
+            devguard-api-url: "https://api.devguard.org"
+        secrets:
+            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
+
+    sign-image:
+        uses: l3montree-dev/devguard-ci-components/.github/workflows/sign.yml@main
+        needs:
+            - push-image
+        with:
+            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
+            devguard-api-url: "https://api.devguard.org"
+        secrets:
+            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"
+
+    attest-image:
+        uses: l3montree-dev/devguard-ci-components/.github/workflows/attest.yml@main
+        needs:
+            - dependency-scanning
+            - container-scanning
+            - push-image
+        with:
+            devguard-asset-name: "zorg-inc/projects/homelab/assets/cosign-demo"
+            devguard-api-url: "https://api.devguard.org"
+        secrets:
+            devguard-token: "${{ secrets.DEVGUARD_TOKEN }}"

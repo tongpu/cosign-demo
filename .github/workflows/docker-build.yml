@@ -60,7 +60,7 @@ jobs:
           push: true
 
       - name: Generate SBOM for container image
-        uses: anchore/sbom-action@v0.24.3
+        uses: anchore/sbom-action@v0.24.4
         with:
           image: ${{ env.REGISTRY }}/${{ env.IMAGE_REPOSITORY }}@${{ steps.build.outputs.digest }}
           format: spdx-json

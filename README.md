@@ -7,7 +7,7 @@ The GitHub workflows in `.github/workflows` are based on the GitHub Actions docu
 
 ## Policy validation examples
 
-Examples for how to configure policy validation for images being built on either GitHub or GitLab can be found in </policies>.
+Examples for how to configure policy validation for images being built on either GitHub or GitLab can be found in [policies](/policies).
 Currently the folder contains examples for [Kyverno](https://kyverno.io/) and the [Sigstore Kubernetes Policy Controller](https://docs.sigstore.dev/policy-controller/overview/)
 
 ## Update pylock.toml

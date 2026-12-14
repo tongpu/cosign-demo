@@ -1,0 +1,31 @@
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: gitlab-keyless-with-attestations
+spec:
+  images:
+    - glob: registry.gitlab.com/tongpu/cosign-demo*
+  authorities:
+    - name: verify gitlab attestation
+      keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://gitlab.com
+            subject: https://gitlab.com/tongpu/cosign-demo//.gitlab-ci.yml@refs/heads/main
+      ctlog:
+        url: https://rekor.sigstore.dev
+      attestations:
+        - name: gitlab-ci-build-provenance
+          predicateType: https://slsa.dev/provenance/v1
+          policy:
+            type: rego
+            data: |
+              package sigstore
+              default isCompliant = false
+              isCompliant {
+                input.predicateType == "https://slsa.dev/provenance/v1"
+                input.predicate.buildDefinition.buildType == "https://gitlab.com/gitlab-org/gitlab-runner/-/blob/c5cfd5b4/PROVENANCE.md"
+              }
+        - name: spdx-sbom
+          predicateType: https://spdx.dev/Document
+      signatureFormat: bundle

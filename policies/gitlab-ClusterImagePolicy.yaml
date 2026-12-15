@@ -11,7 +11,10 @@ spec:
         url: https://fulcio.sigstore.dev
         identities:
           - issuer: https://gitlab.com
+            # Replace this with the pipeline definition that creates the attestation
             subject: https://gitlab.com/tongpu/cosign-demo//.gitlab-ci.yml@refs/heads/main
+            # More flexible subject validation is possible via subjectRegExp
+            #subjectRegExp: https://gitlab.com/zorginc/*/*.yml@*
       ctlog:
         url: https://rekor.sigstore.dev
       attestations:
@@ -26,6 +29,9 @@ spec:
                 input.predicateType == "https://slsa.dev/provenance/v1"
                 input.predicate.buildDefinition.buildType == "https://gitlab.com/gitlab-org/gitlab-runner/-/blob/c5cfd5b4/PROVENANCE.md"
               }
+        # Here you can check that the attested SBOM matches your expecation
         - name: spdx-sbom
           predicateType: https://spdx.dev/Document
+      # Required if you're not actually signing the image, but only adding
+      # attestations to the image: https://docs.sigstore.dev/policy-controller/overview/#sigstore-bundle-format
       signatureFormat: bundle

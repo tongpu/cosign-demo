@@ -28,6 +28,7 @@ spec:
         resources:
           - pods
   matchImageReferences:
+    # Update this to match the location of your container repository
     - glob: registry.gitlab.com/tongpu/cosign-demo:*
   validationConfigurations:
     mutateDigest: true
@@ -39,6 +40,7 @@ spec:
         keyless:
           identities:
             - issuer: https://gitlab.com
+              # Replace this with the pipeline definition that creates the attestation
               subject: https://gitlab.com/tongpu/cosign-demo//.gitlab-ci.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
@@ -57,7 +59,7 @@ spec:
         variables.allImages.map(image,
           verifyAttestationSignatures(image, attestations.sbom, [attestors.gitlab])
         ).all(count, count > 0)
-      message: A signed SPDX v2.3 SBOM attestation is required.
+      message: A signed SPDX SBOM attestation is required.
     - expression: |-
         variables.allImages.map(image,
           verifyAttestationSignatures(image, attestations.provenance, [attestors.gitlab])

@@ -28,6 +28,7 @@ spec:
         resources:
           - pods
   matchImageReferences:
+    # Update this to match the location of your container repository
     - glob: ghcr.io/tongpu/cosign-demo:*
   validationConfigurations:
     mutateDigest: true
@@ -39,6 +40,7 @@ spec:
         keyless:
           identities:
             - issuer: https://token.actions.githubusercontent.com
+              # Replace this with the workflow file that creates the attestation
               subject: https://github.com/tongpu/cosign-demo/.github/workflows/docker-build.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev

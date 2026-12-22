@@ -7,6 +7,7 @@ workflows:
         - 'actions/attest@v4.2.2'
         - 'actions/checkout@v7.0.1'
         - 'anchore/sbom-action@v0.24.4'
+        - 'conforma/action-validate-image@v1.0.428'
         - 'docker/build-push-action@v7.4.0'
         - 'docker/login-action@v4.8.0'
         - 'docker/metadata-action@v6.2.0'
@@ -28,6 +29,11 @@ dependencies:
         commit: 'sha1-dfcb83b97731532d72be422cbc51ee64adb6fd56'
         owner_id: 16208487
         repo_id: 399925381
+    'conforma/action-validate-image@v1.0.428':
+        ref: 'v1.0.428'
+        commit: 'sha1-c28ab203d5983305d79b0ce7e859c5d1f6792a42'
+        owner_id: 194834888
+        repo_id: 664581747
     'docker/build-push-action@v7.4.0':
         ref: 'v7.4.0'
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'

@@ -1,0 +1,38 @@
+# Conforma policy configuration to validate Red Hat Hardened Images
+# (registry.access.redhat.com/hi), e.g. the Python builder and runtime base
+# images referenced in the Dockerfile.
+#
+# To use this policy with the conforma CLI:
+#   ec validate image \
+#     --image registry.access.redhat.com/hi/python@sha256:<digest> \
+#     --public-key <(curl -s https://security.access.redhat.com/data/63405576.txt) \
+#     --policy policies/conforma/redhat-hardened-images.yaml \
+#     --ignore-rekor
+#
+# The public key is the Red Hat release key 3 used to sign the image and its
+# SPDX SBOM attestation. `--ignore-rekor` is required because Red Hat does not
+# record these signatures in the public Rekor transparency log.
+#
+# Note that Red Hat also publishes a SLSA provenance attestation for these
+# images. It is signed with the Konflux tenant key, published at
+# https://gitlab.com/redhat/hummingbird/containers/-/raw/main/ci/key.pub, and
+# verifiable with `cosign verify-attestation --new-bundle-format=false`. It is
+# not part of this policy because conforma fetches attestations via the OCI
+# referrers API, where that verification fails on registry.access.redhat.com.
+name: Red Hat Hardened Images
+description: >-
+  Rules to validate official Red Hat Hardened Images (Project Hummingbird) from
+  registry.access.redhat.com/hi: a signature-verified SPDX SBOM describing the
+  image, supplied by Red Hat, plus image metadata identifying the image as a
+  Red Hat Hardened Image.
+sources:
+  - name: Red Hat Hardened Images
+    policy:
+      # Relative to the working directory the policy is used from, i.e. the
+      # repository root, both locally and in CI. The directory contains only
+      # the Red Hat Hardened Images rules.
+      - policies/conforma
+    config:
+      include:
+        - redhat_hardened_images.*
+      exclude: []

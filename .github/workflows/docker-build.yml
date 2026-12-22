@@ -37,6 +37,51 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Dockerfile is the single source of truth for the base images:
+      # Dependabot updates its FROM references, and the validation below
+      # always targets exactly the images the following build uses.
+      - name: Collect base images from Dockerfile
+        id: base-images
+        run: |
+          set -euo pipefail
+          images=$(grep -E '^FROM' Dockerfile | sed -E 's/^FROM[[:space:]]+([^[:space:]]+).*/\1/')
+          builder=$(echo "$images" | sed -n 1p)
+          runtime=$(echo "$images" | sed -n 2p)
+          if [ -z "$builder" ] || [ -z "$runtime" ]; then
+            echo "Expected at least two FROM stages in Dockerfile" >&2
+            exit 1
+          fi
+          for image in "$builder" "$runtime"; do
+            case "$image" in
+              *@sha256:*) ;;
+              *) echo "Base image $image is not pinned by digest" >&2; exit 1 ;;
+            esac
+          done
+          echo "builder=$builder" >> "$GITHUB_OUTPUT"
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
+
+      - name: Validate builder image
+        uses: conforma/action-validate-image@v1.0.428
+        with:
+          # Builder base image extracted from Dockerfile
+          image: ${{ steps.base-images.outputs.builder }}
+          # Public key according to https://hummingbird-project.io/docs/using/verifying-images/#verify-the-release-signature
+          key: https://security.access.redhat.com/data/63405576.txt
+          policy: policies/conforma/redhat-hardened-images.yaml
+          # The signature is not published to the public rekor instance
+          extra-params: --ignore-rekor
+
+      - name: Validate runtime image
+        uses: conforma/action-validate-image@v1.0.428
+        with:
+          # Runtime base image extracted from Dockerfile
+          image: ${{ steps.base-images.outputs.runtime }}
+          # Public key according to https://hummingbird-project.io/docs/using/verifying-images/#verify-the-release-signature
+          key: https://security.access.redhat.com/data/63405576.txt
+          policy: policies/conforma/redhat-hardened-images.yaml
+          # The signature is not published to the public rekor instance
+          extra-params: --ignore-rekor
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4.4.0
 

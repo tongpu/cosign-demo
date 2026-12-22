@@ -57,8 +57,14 @@ jobs:
               *) echo "Base image $image is not pinned by digest" >&2; exit 1 ;;
             esac
           done
+          # Extract base image repo to add to image metadata
+          runtime_repo=$(echo "$runtime" | cut -d':' -f 1)
+          # Extract base image digest to add to image metadata
+          runtime_digest=$(echo "$runtime" | cut -d'@' -f 2)
           echo "builder=$builder" >> "$GITHUB_OUTPUT"
           echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
+          echo "runtime_repo=$runtime_repo" >> "$GITHUB_OUTPUT"
+          echo "runtime_digest=$runtime_digest" >> "$GITHUB_OUTPUT"
 
       - name: Validate builder image
         uses: conforma/action-validate-image@v1.0.428
@@ -95,6 +101,9 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_REPOSITORY }}
           tags: |
             type=ref,event=branch
+          labels: |
+            org.opencontainers.image.base.digest=${{ steps.base-images.outputs.runtime_digest }}
+            org.opencontainers.image.base.name=${{ steps.base-images.outputs.runtime_repo }}
 
       - name: Build and push
         id: build

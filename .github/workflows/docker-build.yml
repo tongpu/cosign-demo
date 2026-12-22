@@ -104,6 +104,7 @@ jobs:
           labels: |
             org.opencontainers.image.base.digest=${{ steps.base-images.outputs.runtime_digest }}
             org.opencontainers.image.base.name=${{ steps.base-images.outputs.runtime_repo }}
+            org.opencontainers.image.licenses=MIT
 
       - name: Build and push
         id: build

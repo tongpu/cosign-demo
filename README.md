@@ -17,3 +17,7 @@ Since `pylock.toml` can't be updated by Dependabot yet (see [issue](https://gith
 ```shell
 pip lock -r requirements.txt
 ```
+
+## License
+
+This repository is licensed under MIT.

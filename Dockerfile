@@ -6,7 +6,7 @@ COPY pylock.toml .
 RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install -r pylock.toml
 
 # Stage 1: Construct deployment image
-FROM registry.access.redhat.com/hi/python:3.15.3@sha256:0c0570a38e6ea822ea55337069cd19f9cbfa9adfa429c464887572cdf8d9bac4
+FROM registry.access.redhat.com/hi/python:3.15.3-runtime@sha256:fc2acf0699c61674c25aef38a8cd2ce6887f55b37beb91e6c84187da1fb156ad
 
 WORKDIR /app
 

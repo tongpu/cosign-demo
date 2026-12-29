@@ -1,12 +1,12 @@
 # Stage 0: Build dependencies in builder
-FROM registry.access.redhat.com/hi/python:3.15.3-builder@sha256:7c316a7297af336f52b62cad15bf63a0f36839a7a4177e2c0e5c9a9c49650206 AS builder
+FROM registry.access.redhat.com/hi/python:3.15.3-builder@sha256:4f17b13fdd53232ebb40caae62cb51c9170793a1c5ebb556ab7325fa717f2bf9 AS builder
 USER 0
 WORKDIR /app
 COPY pylock.toml .
 RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install -r pylock.toml
 
 # Stage 1: Construct deployment image
-FROM registry.access.redhat.com/hi/python:3.15.3-runtime@sha256:fc2acf0699c61674c25aef38a8cd2ce6887f55b37beb91e6c84187da1fb156ad
+FROM registry.access.redhat.com/hi/python:3.15.3-runtime@sha256:ddef30c338dbb11eb86331f043e591ebe13ba3d86f1171ef64608f124dfe3098
 
 WORKDIR /app
 
